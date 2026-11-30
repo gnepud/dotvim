@@ -65,6 +65,13 @@ EOF
 endif
 set clipboard=unnamedplus
 
+" Simpler alternative: skip unnamedplus over SSH (y/p stay local; use "+y to copy via OSC 52)
+" if !empty($SSH_CONNECTION) || !empty($SSH_TTY)
+"   let g:clipboard = 'osc52'
+" else
+"   set clipboard=unnamedplus
+" endif
+
 set backspace=indent,eol,start    " backspace through everything in insert mode
 
 set list                          " Show invisible characters
