@@ -35,7 +35,33 @@ set expandtab   " use spaces, not tabs
 
 " use the system clipboard as the default register
 if !empty($SSH_CONNECTION) || !empty($SSH_TTY)
-  let g:clipboard = 'osc52'
+  lua << EOF
+  local osc52 = require('vim.ui.clipboard.osc52')
+  local cache = { ['+'] = { {}, '' }, ['*'] = { {}, '' } }
+  local function copy(reg)
+    local osc_copy = osc52.copy(reg)
+    return function(lines, regtype)
+      cache[reg] = { lines, regtype }
+      osc_copy(lines, regtype)
+    end
+  end
+  local function paste(reg)
+    return function()
+      return cache[reg]
+    end
+  end
+  vim.g.clipboard = {
+    name = 'OSC 52 (copy only)',
+    copy = {
+      ['+'] = copy('+'),
+      ['*'] = copy('*'),
+    },
+    paste = {
+      ['+'] = paste('+'),
+      ['*'] = paste('*'),
+    },
+  }
+EOF
 endif
 set clipboard=unnamedplus
 
